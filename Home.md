@@ -7,8 +7,8 @@ with 'await' semantics to deal with inversion of control - otherwise
 known as "callback hell".
 
 The guile-a-sync library is provided in five modules:
-* (a-sync coroutines) - provides coroutines for await semantics on asynchronous events
-* (a-sync event-loop) - provides an event loop for asynchronous events
-* (a-sync monotonic-time) - enables monotonic time to be used for timeouts
-* (a-sync gnome-glib) - provides some convenience await procedures for the glib main loop
-* (a-sync compose) - provides the compose-a-sync macro interface for the a-sync coroutines
+* [[(a-sync coroutines)|coroutines]] - provides coroutines for await semantics on asynchronous events
+* [[(a-sync event-loop)|event loop]] - provides an event loop for asynchronous events
+* [[(a-sync monotonic-time)|monotonic time]] - enables monotonic time to be used for timeouts
+* [[(a-sync gnome-glib)|gnome glib]] - provides some convenience await procedures for the glib main loop
+* [[(a-sync compose)|compose]] - provides the compose-a-sync macro interface for the a-sync coroutines
