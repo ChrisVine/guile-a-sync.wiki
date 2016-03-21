@@ -94,7 +94,7 @@ block around resume, then control will be returned to the event loop
 and the remainder of the waitable procedure will not execute.  If that
 exception is not handled locally in the callback, or if the callback
 throws an exception of its own, then it will propagate out of the
-event loop.  If the event loop in the event-loop module is used, this
+event loop.  If the event loop in the [[(a-sync event-loop)|event loop]] module is used, this
 means that it will propagate out of the call to event-loop-run!.  If
 an exception propagates out of event-loop-run! for that or some other
 reason, then the event loop will be left in a valid state and it will
@@ -104,7 +104,7 @@ she does not want the program to terminate.
 
 After the call to 'resume', the callback should normally just return
 (with a #t or #f value in the case of a file watch or a timeout on an
-event-loop object from the event loop module).  If a-sync is used with
+event-loop object from the [[(a-sync event-loop)|event loop]] module).  If `a-sync` is used with
 a file watch or timeout on an event-loop object constructed by
 make-event-loop, the watch callback or timeout callback should
 normally, when the call to 'resume' returns, either always return #f
@@ -113,11 +113,11 @@ responsibility of the waitable procedure to terminate the watch or
 timeout repetitions).  That way, there can never be a case where the
 callback has been removed from the event loop by returning false but
 the waitable procedure still thinks it has a call to 'await' to be
-made.  The (a-sync event-loop) module has await-task!,
+made.  The [[(a-sync event-loop)|event loop]] module has await-task!,
 await-task-in-thread!, await-timeout!, a-sync-read-watch!,
 await-getline! and a-sync-write-watch! convenience procedures which
 will correctly set this up for you automatically, and the
-(a-sync compose) module provides a compose-a-sync macro for
+[[(a-sync compose)|compose]] module provides a compose-a-sync macro for
 composition.  If those convenience procedures are used, exceptions
 should always be handled locally in the waitable procedure (and if the
 callback might throw, in the callback also) if it is undesirable that
@@ -204,8 +204,8 @@ or this, where the two asynchronous operations are to run concurrently
 (event-loop-run!)
 ```
 
-Or better still, when composing on the event loop from the @ref{event
-loop,,event-loop} module, use the await helper procedures, as follows
+Or better still, when composing on the event loop from the [[(a-sync event-loop)|event loop]]
+module, use the await helper procedures, as follows
 (in this example the two asynchronous operations run consecutively):
 
 ```scheme
@@ -244,7 +244,7 @@ summing of 1 and 1 will finish before the timeout)
 (event-loop-run!)
 ```
 
-Or the compose-a-sync macro in the @ref{compose,,compose} module can
+Or the compose-a-sync macro in the [[(a-sync compose)|compose]] module can
 be used so that the last two examples are constructed as follows (in
 this first case the two asynchronous operations run consecutively)
 
@@ -277,4 +277,4 @@ summing of 1 and 1 will finish before the timeout)
 
 The a-sync procedure can be used with any event loop, including the
 glib event loop provided by guile-gnome and so with gtk+ callbacks,
-and with the event loop in the event-loop module.
+and with the event loop in the [[(a-sync event-loop)|event loop]] module.
