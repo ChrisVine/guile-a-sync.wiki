@@ -20,6 +20,7 @@ loop thread.
 
 This modules provides the following procedures:
 
+***
 `(set-default-event-loop! [loop])`
 
 The 'loop' (event loop) argument is optional.  This procedure sets the
@@ -41,20 +42,24 @@ started.  It is usually a mistake to call this procedure twice: if
 there are asynchronous events pending (that is, if event-loop-run!
 has not returned) you will probably not get the results you expect.
 
+***
 `(get-default-event-loop)`
 
 This returns the default loop set by the set-default-event-loop!
 procedure, or #f if none has been set.
 
+***
 `(make-event-loop)`
 
 This constructs a new event loop object.
 
+***
 `(event-loop? obj)`
 
 This procedure indicates whether 'obj' is an event-loop object
 constructed by make-event-loop.
 
+***
 `(event-loop-run! [loop])`
 
 The 'loop' (event loop) argument is optional.  This procedure starts
@@ -66,6 +71,7 @@ may be called again to restart the event loop.  If a callback throws,
 or something else throws in the implementation, then this procedure
 will return and it will be as if event-loop-quit! had been called.
 
+***
 `(event-loop-add-read-watch! file proc [loop])`
 
 The 'loop' (event loop) argument is optional.  This procedure will
@@ -90,6 +96,7 @@ buffered port, for efficiency purposes each read operation in response
 to this watch should usually exhaust the buffer by looping on
 char-ready?).
 
+***
 `(event-loop-add-write-watch! file proc [loop])`
 
 The 'loop' (event loop) argument is optional.  This procedure will
@@ -116,26 +123,29 @@ are carried out on the descriptor.  If 'file' is a buffered port,
 buffering will be taken into account in indicating whether a write can
 be made without blocking.
 
+***
 `(event-loop-remove-read-watch! file [loop])`
 
 The 'loop' (event loop) argument is optional.  This procedure will
 remove a read watch from the event loop passed in as an argument, or
 if none is passed (or #f is passed), from the default event loop.  The
-file argument may be a port or a file descriptor.  This is thread safe
-- any thread may remove a watch.  A file descriptor and a port with
+file argument may be a port or a file descriptor.  This is thread safe -
+any thread may remove a watch.  A file descriptor and a port with
 the same underlying file descriptor compare equal for the purposes of
 removal.
 
+***
 `(event-loop-remove-write-watch! file [loop])`
 
 The 'loop' (event loop) argument is optional.  This procedure will
 remove a write watch from the event loop passed in as an argument, or
 if none is passed (or #f is passed), from the default event loop.  The
-file argument may be a port or a file descriptor.  This is thread safe
-- any thread may remove a watch.  A file descriptor and a port with
+file argument may be a port or a file descriptor.  This is thread safe -
+any thread may remove a watch.  A file descriptor and a port with
 the same underlying file descriptor compare equal for the purposes of
 removal.
 
+***
 `(event-post! action [loop])`
 
 The 'loop' (event loop) argument is optional.  This procedure will
@@ -148,6 +158,7 @@ the order in which they were posted.  If an event is posted from a
 worker thread, it will normally be necessary to call event-loop-block!
 beforehand.
 
+***
 `(timeout-post! msecs action [loop])`
 
 The 'loop' (event loop) argument is optional.  This procedure adds a
@@ -159,6 +170,7 @@ This procedure returns a tag symbol to which timeout-remove! can be
 applied.  It may be called by any thread, and the timeout callback
 will execute in the event loop thread.
 
+***
 `(timeout-remove! tag [loop])`
 
 The 'loop' (event loop) argument is optional.  This procedure stops
@@ -166,6 +178,7 @@ the timeout with the given tag from executing in the event loop passed
 in as an argument, or if none is passed (or #f is passed), in the
 default event loop.  It may be called by any thread.
 
+***
 `(event-loop-block! val [loop])`
 
 By default, upon there being no more watches, timeouts and posted
@@ -183,6 +196,7 @@ This is thread safe - any thread may call this procedure.  The
 the event loop passed in as an argument, or if none is passed (or #f
 is passed), on the default event loop.
 
+***
 `(event-loop-quit! [loop])`
 
 This procedure causes an event loop to unblock.  Any events remaining
@@ -193,6 +207,7 @@ procedure.  The 'loop' (event loop) argument is optional: this
 procedure operates on the event loop passed in as an argument, or if
 none is passed (or #f is passed), on the default event loop.
 
+***
 `(await-task-in-thread! await resume [loop] thunk [handler])`
 
 The loop and handler arguments are optional.  The procedure will run
@@ -219,7 +234,7 @@ itself will run in its own thread.
 
 Here is an example:
 
-```
+```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
 	  (simple-format #t "1 + 1 is ~A\n"
@@ -231,6 +246,7 @@ Here is an example:
 (event-loop-run!)
 ```
 
+***
 `(await-task! await resume [loop] thunk)`
 
 The 'loop' argument is optional.  This is a convenience procedure for
@@ -252,7 +268,7 @@ thread as that in which the event loop runs.
 
 Here is an example:
 
-```
+```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
 	  (simple-format #t "1 + 1 is ~A\n"
@@ -262,6 +278,7 @@ Here is an example:
 (event-loop-run!)
 ```
 
+***
 `(await-timeout! await resume [loop] msecs thunk)`
 
 This is a convenience procedure for use with an event loop, which will
@@ -279,7 +296,7 @@ thread as that in which the event loop runs.
 
 Here is an example:
 
-```
+```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
 	  (simple-format #t
@@ -291,6 +308,7 @@ Here is an example:
 (event-loop-run!)
 ```
 
+***
 `(a-sync-read-watch! resume file proc [loop])`
 
 This is a convenience procedure for use with an event loop, which will
@@ -317,7 +335,7 @@ called in the same thread as that in which the event loop runs.
 As an example of how to use a-sync-read-watch!, here is the
 implementation of await-getline!:
 
-```
+```scheme
 (define await-getline!
    (case-lambda
     ((await resume port)
@@ -349,6 +367,7 @@ implementation of await-getline!:
 	     res))))))
 ```
 
+***
 `(await-getline! await resume [loop] port)`
 
 This is a convenience procedure for use with an event loop, which will
@@ -368,7 +387,7 @@ thread as that in which the event loop runs.
 
 Here is an example:
 
-```
+```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
 	  (display "Enter a line of text at the keyboard\n")
@@ -379,6 +398,7 @@ Here is an example:
 (event-loop-run!)
 ```
 
+***
 `(a-sync-write-watch! resume file proc [loop])`
 
 This is a convenience procedure for use with an event loop, which will
