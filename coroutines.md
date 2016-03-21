@@ -50,7 +50,6 @@ evaluates is returned by the resumption continuation together with a
 continuation value of #f.  This differs from the behaviour of
 make-iterator, which returns 'stop-iteration when the generator
 procedure finishes to completion and ignores its return value.
-@end deffn
 
 `(a-sync waitable . args)`
 
