@@ -18,7 +18,7 @@ worker threads to post an event to an event loop, say with the result
 of a computation, so that the event callback will execute in the event
 loop thread.
 
-This modules provides the following procedures:
+This module provides the following procedures:
 
 ***
 `(set-default-event-loop! [loop])`
@@ -261,7 +261,7 @@ running other events in the event loop will not make progress.  This
 is not particularly useful except, say, when called by the event loop
 thread for the purpose of bringing the event loop to an end at its own
 place in the event queue, or for composing results with compose-a-sync
-(see the @ref{compose,,compose} module).
+(see the [[(a-sync compose)|compose]] module).
 
 This procedure must (like the a-sync procedure) be called in the same
 thread as that in which the event loop runs.
@@ -422,5 +422,5 @@ Because this procedure takes a 'resume' argument derived from the
 a-sync procedure, it must (like the a-sync procedure) in practice be
 called in the same thread as that in which the event loop runs.
 
-The (async event-loop) module also loads the (a-sync monotonic-time)
+The [[(async event-loop)|event loop]] module also loads the [[(a-sync monotonic-time)|monotonic time]]
 module.
