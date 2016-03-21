@@ -1,4 +1,4 @@
-The (a-sync coroutines) module provides the following procedures:
+The **(a-sync coroutines)** module provides the following procedures:
 
 `(make-iterator proc . args)`
 
