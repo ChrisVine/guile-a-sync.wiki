@@ -23,6 +23,7 @@ argument, to provide an alternative to binding them with a lambda
 closure.  It is similar to ECMAScript generators and python
 generators.
 
+***
 `(make-coroutine proc . args)`
 
 This procedure takes a generator procedure, namely a procedure which
@@ -51,6 +52,7 @@ continuation value of #f.  This differs from the behaviour of
 make-iterator, which returns 'stop-iteration when the generator
 procedure finishes to completion and ignores its return value.
 
+***
 `(a-sync waitable . args)`
 
 `a-sync` takes a waitable procedure (namely a procedure which takes
