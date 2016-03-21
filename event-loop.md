@@ -1,4 +1,4 @@
-The (a-sync event-loop) module provides an event loop for asynchronous
+The **(a-sync event-loop)** module provides an event loop for asynchronous
 operations.  The event loop does not of itself start any new threads.
 Instead it runs in the thread which calls event-loop-run!: that
 procedure will block while there are events to be processed.  In most
