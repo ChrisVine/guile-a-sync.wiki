@@ -1,5 +1,5 @@
 The **(a-sync compose)** module provides a compose-a-sync macro interface
-for the a-sync procedure provided by the (a-sync coroutines) module.
+for the a-sync procedure provided by the [[(a-sync coroutines)|coroutines]] module.
 
 ***
 `(compose-a-sync [loop] ((var await-exp0) ...) await-exp1 await-exp2 ...)`
@@ -42,8 +42,8 @@ A 'compose-a-sync'-capable procedure is one which takes an 'await' and
 (if the optional 'loop' argument of this macro is used) takes the
 event loop as its third argument, followed by such further arguments
 as it requires.  All of the await-task!, await-task-in-thread!,
-await-timeout! and await-getline! procedures provided by the (a-sync
-event-loop) module are 'compose-a-sync'-capable.  In addition, to make
+await-timeout! and await-getline! procedures provided by the [[(a-sync
+event-loop)|event loop]] module are 'compose-a-sync'-capable.  In addition, to make
 an ordinary body of code which does not block (and which does not need
 to invoke a-sync's await procedure) usable by compose-a-sync, the
 no-await macro can be used to generate a 'compose-a-sync'-capable
@@ -70,8 +70,8 @@ to it.  The compose-a-sync macro will do it for you.
 ```
 
 The await-glib-task, await-glib-task-in-thread, await-glib-timeout and
-await-glib-getline procedures in the @ref{gnome glib,,(a-sync
-gnome-glib)} module also meet the 'compose-a-sync'-capable
+await-glib-getline procedures in the [[(a-sync gnome-glib)|gnome glib]]
+module also meet the 'compose-a-sync'-capable
 requirements.  Here is the same example using those procedures:
 
 ```scheme
@@ -93,7 +93,7 @@ begin executing whatever follows it, and further execution of the
 compose-a-sync block will occur within the event loop concerned.
 
 Other examples of the use of this macro are given in the documentation
-of the @ref{coroutines,,(a-sync coroutines)} module.
+of the [[(a-sync coroutines)|coroutines]] module.
 
 This macro must (like the a-sync procedure) be called in the same
 thread as that in which the event loop runs.
