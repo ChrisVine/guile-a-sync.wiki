@@ -1,12 +1,12 @@
 When using the scheme (gnome gtk) bindings of guile-gnome with guile,
 in order to provide await semantics on gtk+ callbacks it will normally
 be necessary to use the 'await' and 'resume' procedures provided by
-the a-sync procedure in the (a-sync coroutines)
+the a-sync procedure in the [[(a-sync coroutines)|coroutines]]
 module directly (calling 'resume' in the gtk+ callback when ready, and
 waiting on that callback using 'await').  However when launching
 timeouts, file watches or idle events on the glib main loop,
 convenience procedures are possible similar to those provided for the
-event loop in the (a-sync event-loop) module.  These
+event loop in the [[(a-sync event-loop)|event loop]] module.  These
 are set out below.
 
 Note that the g-idle-add procedure in guile-gnome is suspect - there
