@@ -148,7 +148,7 @@ events.
 
 So, don't do this:
 
-```
+```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
 
@@ -167,7 +167,7 @@ So, don't do this:
 Instead do this, where the two asynchronous operations are to run
 consecutively:
 
-```
+```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
 
@@ -186,7 +186,7 @@ consecutively:
 or this, where the two asynchronous operations are to run concurrently
 (the summing of 1 and 1 will finish before the timeout):
 
-```
+```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
 	  (timeout-post! 100
@@ -206,7 +206,7 @@ Or better still, when composing on the event loop from the @ref{event
 loop,,event-loop} module, use the await helper procedures, as follows
 (in this example the two asynchronous operations run consecutively):
 
-```
+```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
 	  (simple-format #t
@@ -225,7 +225,7 @@ loop,,event-loop} module, use the await helper procedures, as follows
 or this, where the two asynchronous operations run concurrently (the
 summing of 1 and 1 will finish before the timeout)
 
-```
+```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
 	  (simple-format #t
@@ -246,7 +246,7 @@ Or the compose-a-sync macro in the @ref{compose,,compose} module can
 be used so that the last two examples are constructed as follows (in
 this first case the two asynchronous operations run consecutively)
 
-```
+```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (compose-a-sync ((ret1 (await-timeout! 100
 				       (lambda ()
@@ -261,7 +261,7 @@ this first case the two asynchronous operations run consecutively)
 and this, where the two asynchronous operations run concurrently (the
 summing of 1 and 1 will finish before the timeout)
 
-```
+```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (compose-a-sync ((ret (await-timeout! 100
 				      (lambda ()
