@@ -1,5 +1,6 @@
 The **(a-sync coroutines)** module provides the following procedures:
 
+***
 `(make-iterator proc . args)`
 
 This procedure takes a generator procedure, namely a procedure which
