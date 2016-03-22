@@ -1,4 +1,8 @@
-## guile-a-sync modules
+## guile-a-sync
+
+**[[Home page|Home]]**
+
+**Modules:**
 
 * [[(a-sync coroutines)|coroutines]]
 * [[(a-sync event-loop)|event loop]]
