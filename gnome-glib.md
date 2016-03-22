@@ -71,8 +71,8 @@ await-glib-task-in-thread) while 'thunk' is running other events in
 the main loop will not make progress.  This is not particularly useful
 except, say, when called by the main loop thread for the purpose of
 bringing the loop to an end at its own place in the event queue, or
-for composing results with compose-a-sync (see the [[(a-sync
-compose)|compose]] module).
+for composing results with compose-a-sync (see the
+[[(a-sync compose)|compose]] module).
 
 This procedure must (like the a-sync procedure) be called in the same
 thread as that in which the default glib main loop runs.
