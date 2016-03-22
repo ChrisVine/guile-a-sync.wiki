@@ -51,11 +51,11 @@ Here is an example:
 ```scheme
 (define main-loop (g-main-loop-new #f #f))
 (a-sync (lambda (await resume)
-	  (simple-format #t "1 + 1 is ~A\n"
-			 (await-glib-task-in-thread await resume
-						    (lambda ()
-						      (+ 1 1))))
-	  (g-main-loop-quit main-loop)))
+          (simple-format #t "1 + 1 is ~A\n"
+                         (await-glib-task-in-thread await resume
+                                                    (lambda ()
+                                                      (+ 1 1))))
+          (g-main-loop-quit main-loop)))
 (g-main-loop-run main-loop)
 ```
 
@@ -86,11 +86,11 @@ Here is an example:
 ```scheme
 (define main-loop (g-main-loop-new #f #f))
 (a-sync (lambda (await resume)
-	  (simple-format #t "1 + 1 is ~A\n"
-			 (await-glib-task await resume
-					  (lambda ()
-					    (+ 1 1))))
-	  (g-main-loop-quit main-loop)))
+          (simple-format #t "1 + 1 is ~A\n"
+                         (await-glib-task await resume
+                                          (lambda ()
+                                            (+ 1 1))))
+          (g-main-loop-quit main-loop)))
 (g-main-loop-run main-loop)
 ```
 
@@ -113,13 +113,13 @@ Here is an example:
 ```scheme
 (define main-loop (g-main-loop-new #f #f))
 (a-sync (lambda (await resume)
-	  (simple-format #t
-			 "Timeout ~A\n"
-			 (await-glib-timeout await resume
-					     100
-					     (lambda ()
-					       "expired")))
-	  (g-main-loop-quit main-loop)))
+          (simple-format #t
+                         "Timeout ~A\n"
+                         (await-glib-timeout await resume
+                                             100
+                                             (lambda ()
+                                               "expired")))
+          (g-main-loop-quit main-loop)))
 (g-main-loop-run main-loop)
 ```
 
@@ -165,28 +165,28 @@ implementation of await-glib-getline:
 (define (await-glib-getline await resume port)
   (define text '())
   (define id (a-sync-glib-read-watch resume
-				     (port->fdes port)
-				     (lambda (ioc status)
-				       (if (or (eq? status 'pri)
-					       (eq? status 'err))
-					   #f
-					   (let next ()
-					     (let ((ch (read-char port)))
-					       (if (not (or (eof-object? ch)
-							    (char=? ch #\newline)))
-						   (begin
-						     (set! text (cons ch text))
-						     (if (char-ready? port)
-							 (next)
-							 'more))
-						   (reverse-list->string text))))))))
+                                     (port->fdes port)
+                                     (lambda (ioc status)
+                                       (if (or (eq? status 'pri)
+                                               (eq? status 'err))
+                                           #f
+                                           (let next ()
+                                             (let ((ch (read-char port)))
+                                               (if (not (or (eof-object? ch)
+                                                            (char=? ch #\newline)))
+                                                   (begin
+                                                     (set! text (cons ch text))
+                                                     (if (char-ready? port)
+                                                         (next)
+                                                         'more))
+                                                   (reverse-list->string text))))))))
   (let next ((res (await)))
     (if (eq? res 'more)
-	(next (await))
-	(begin
-	  (g-source-remove id)
-	  (release-port-handle port)
-	  res))))
+        (next (await))
+        (begin
+          (g-source-remove id)
+          (release-port-handle port)
+          res))))
 ```
 
 ***
@@ -215,8 +215,8 @@ Here is an example:
           (simple-format #t
                          "The line was: ~A\n"
                          (await-glib-getline await resume
-					     (open "/dev/tty" O_RDONLY)))
-	  (g-main-loop-quit main-loop)))
+                                             (open "/dev/tty" O_RDONLY)))
+          (g-main-loop-quit main-loop)))
 (g-main-loop-run main-loop)
 ```
 

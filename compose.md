@@ -63,9 +63,9 @@ to it.  The compose-a-sync macro will do it for you.
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (compose-a-sync ((line (await-getline! (open "/dev/tty" O_RDONLY))))
-	      ((no-await (simple-format #t
-					"The line was: ~A\n"
-					line))))
+              ((no-await (simple-format #t
+                                        "The line was: ~A\n"
+                                        line))))
 (event-loop-run!)
 ```
 
@@ -77,10 +77,10 @@ requirements.  Here is the same example using those procedures:
 ```scheme
 (define main-loop (g-main-loop-new #f #f))
 (compose-a-sync ((line (await-glib-getline (open "/dev/tty" O_RDONLY))))
-	      ((no-await (simple-format #t
-					"The line was: ~A\n"
-					line)
-			 (g-main-loop-quit main-loop))))
+              ((no-await (simple-format #t
+                                        "The line was: ~A\n"
+                                        line)
+                         (g-main-loop-quit main-loop))))
 (g-main-loop-run main-loop)
 ```
 

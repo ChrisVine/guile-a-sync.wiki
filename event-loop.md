@@ -236,11 +236,11 @@ Here is an example:
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
-	  (simple-format #t "1 + 1 is ~A\n"
-			 (await-task-in-thread! await resume
-						(lambda ()
-						  (+ 1 1))))
-	  (event-loop-quit!)))
+          (simple-format #t "1 + 1 is ~A\n"
+                         (await-task-in-thread! await resume
+                                                (lambda ()
+                                                  (+ 1 1))))
+          (event-loop-quit!)))
 (event-loop-block! #t) ;; because the task runs in another thread
 (event-loop-run!)
 ```
@@ -270,10 +270,10 @@ Here is an example:
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
-	  (simple-format #t "1 + 1 is ~A\n"
-			 (await-task! await resume
-				      (lambda ()
-					(+ 1 1))))))
+          (simple-format #t "1 + 1 is ~A\n"
+                         (await-task! await resume
+                                      (lambda ()
+                                        (+ 1 1))))))
 (event-loop-run!)
 ```
 
@@ -298,12 +298,12 @@ Here is an example:
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
-	  (simple-format #t
-			 "Timeout ~A\n"
-			 (await-timeout! await resume
-					 100
-					 (lambda ()
-					   "expired")))))
+          (simple-format #t
+                         "Timeout ~A\n"
+                         (await-timeout! await resume
+                                         100
+                                         (lambda ()
+                                           "expired")))))
 (event-loop-run!)
 ```
 
@@ -343,27 +343,27 @@ implementation of await-getline!:
      (let ()
        (define text '())
        (a-sync-read-watch! resume
-			   port
-			   (lambda (status)
-			     (if (eq? status 'excpt)
-				 #f
-				 (let next ()
-				   (let ((ch (read-char port)))
-				     (if (not (or (eof-object? ch)
-						  (char=? ch #\newline)))
-					 (begin
-					   (set! text (cons ch text))
-					   (if (char-ready? port)
-					       (next)
-					       'more))
-					 (reverse-list->string text))))))
-			   loop))
+                           port
+                           (lambda (status)
+                             (if (eq? status 'excpt)
+                                 #f
+                                 (let next ()
+                                   (let ((ch (read-char port)))
+                                     (if (not (or (eof-object? ch)
+                                                  (char=? ch #\newline)))
+                                         (begin
+                                           (set! text (cons ch text))
+                                           (if (char-ready? port)
+                                               (next)
+                                               'more))
+                                         (reverse-list->string text))))))
+                           loop))
      (let next ((res (await)))
        (if (eq? res 'more)
-	   (next (await))
-	   (begin
-	     (event-loop-remove-read-watch! port loop)
-	     res))))))
+           (next (await))
+           (begin
+             (event-loop-remove-read-watch! port loop)
+             res))))))
 ```
 
 ***
@@ -389,11 +389,11 @@ Here is an example:
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
-	  (display "Enter a line of text at the keyboard\n")
-	  (simple-format #t
-			 "The line was: ~A\n"
-			 (await-getline! await resume
-					 (open "/dev/tty" O_RDONLY)))))
+          (display "Enter a line of text at the keyboard\n")
+          (simple-format #t
+                         "The line was: ~A\n"
+                         (await-getline! await resume
+                                         (open "/dev/tty" O_RDONLY)))))
 (event-loop-run!)
 ```
 

@@ -154,15 +154,15 @@ So, don't do this:
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
 
-	  (timeout-post! 100
-			 (lambda ()
-			   (resume "expired")
-			   #f))
-	  (event-post! (lambda ()
-			 (resume (+ 1 1))))
+          (timeout-post! 100
+                         (lambda ()
+                           (resume "expired")
+                           #f))
+          (event-post! (lambda ()
+                         (resume (+ 1 1))))
 
-	  (simple-format #t "Timeout ~A\n" (await))
-	  (simple-format #t "1 + 1 is ~A\n" (await))))
+          (simple-format #t "Timeout ~A\n" (await))
+          (simple-format #t "1 + 1 is ~A\n" (await))))
 (event-loop-run!)
 ```
 
@@ -173,15 +173,15 @@ consecutively:
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
 
-	  (timeout-post! 100
-			 (lambda ()
-			   (resume "expired")
-			   #f))
-	  (simple-format #t "Timeout ~A\n" (await))
-	  (event-post! (lambda ()
-			 (resume (+ 1 1))))
+          (timeout-post! 100
+                         (lambda ()
+                           (resume "expired")
+                           #f))
+          (simple-format #t "Timeout ~A\n" (await))
+          (event-post! (lambda ()
+                         (resume (+ 1 1))))
 
-	  (simple-format #t "1 + 1 is ~A\n" (await))))
+          (simple-format #t "1 + 1 is ~A\n" (await))))
 (event-loop-run!)
 ```
 
@@ -191,16 +191,16 @@ or this, where the two asynchronous operations are to run concurrently
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
-	  (timeout-post! 100
-			 (lambda ()
-			   (resume "expired")
-			   #f))
-	  (simple-format #t "Timeout ~A\n" (await))))
+          (timeout-post! 100
+                         (lambda ()
+                           (resume "expired")
+                           #f))
+          (simple-format #t "Timeout ~A\n" (await))))
 (a-sync (lambda (await resume)
-	  (event-post! (lambda ()
-			 (resume (+ 1 1))))
-	  (simple-format #t "1 + 1 is ~A\n" (await))))
-	  
+          (event-post! (lambda ()
+                         (resume (+ 1 1))))
+          (simple-format #t "1 + 1 is ~A\n" (await))))
+          
 (event-loop-run!)
 ```
 
@@ -211,16 +211,16 @@ module, use the await helper procedures, as follows
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
-	  (simple-format #t
-			 "Timeout ~A\n"
-			 (await-timeout! await resume
-					 100
-					 (lambda ()
-					   "expired")))
-	  (simple-format #t "1 + 1 is ~A\n"
-			 (await-task! await resume
-				      (lambda ()
-					(+ 1 1))))))
+          (simple-format #t
+                         "Timeout ~A\n"
+                         (await-timeout! await resume
+                                         100
+                                         (lambda ()
+                                           "expired")))
+          (simple-format #t "1 + 1 is ~A\n"
+                         (await-task! await resume
+                                      (lambda ()
+                                        (+ 1 1))))))
 (event-loop-run!)
 ```
 
@@ -230,17 +230,17 @@ summing of 1 and 1 will finish before the timeout)
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
-	  (simple-format #t
-			 "Timeout ~A\n"
-			 (await-timeout! await resume
-					 100
-					 (lambda ()
-					   "expired")))))
+          (simple-format #t
+                         "Timeout ~A\n"
+                         (await-timeout! await resume
+                                         100
+                                         (lambda ()
+                                           "expired")))))
 (a-sync (lambda (await resume)
-	  (simple-format #t "1 + 1 is ~A\n"
-			 (await-task! await resume
-				      (lambda ()
-					(+ 1 1))))))
+          (simple-format #t "1 + 1 is ~A\n"
+                         (await-task! await resume
+                                      (lambda ()
+                                        (+ 1 1))))))
 (event-loop-run!)
 ```
 
@@ -251,12 +251,12 @@ this first case the two asynchronous operations run consecutively)
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (compose-a-sync ((ret1 (await-timeout! 100
-				       (lambda ()
-					 "expired")))
-		 (ignore ((no-await (simple-format #t "Timeout ~A\n" ret1))))
-		 (ret2 (await-task! (lambda ()
-				      (+ 1 1)))))
-	   ((no-await (simple-format #t "1 + 1 is ~A\n" ret2))))
+                                       (lambda ()
+                                         "expired")))
+                 (ignore ((no-await (simple-format #t "Timeout ~A\n" ret1))))
+                 (ret2 (await-task! (lambda ()
+                                      (+ 1 1)))))
+           ((no-await (simple-format #t "1 + 1 is ~A\n" ret2))))
 (event-loop-run!)
 ```
 
@@ -266,12 +266,12 @@ summing of 1 and 1 will finish before the timeout)
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (compose-a-sync ((ret (await-timeout! 100
-				      (lambda ()
-				        "expired"))))
-	   ((no-await (simple-format #t "Timeout ~A\n" ret))))
+                                      (lambda ()
+                                        "expired"))))
+           ((no-await (simple-format #t "Timeout ~A\n" ret))))
 (compose-a-sync ((ret (await-task! (lambda ()
-				     (+ 1 1)))))
-	   ((no-await (simple-format #t "1 + 1 is ~A\n" ret))))
+                                     (+ 1 1)))))
+           ((no-await (simple-format #t "1 + 1 is ~A\n" ret))))
 (event-loop-run!)
 ```
 
