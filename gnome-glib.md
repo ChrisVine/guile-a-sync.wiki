@@ -35,18 +35,23 @@ throws and its return value will be the return value of this
 procedure; otherwise the program will terminate if an unhandled
 exception propagates out of 'thunk'.  'handler' should take the same
 arguments as a guile catch handler (this is implemented using catch).
-If 'handler' throws, the exception will propagate out of
-g-mail-loop-run.
 
 This procedure must (like the a-sync procedure) be called in the same
 thread as that in which the default glib main loop runs, where the
 result of calling 'thunk' will be received.  As mentioned above, the
 thunk itself will run in its own thread.
 
+Exceptions may propagate out of this procedure if they arise while
+setting up (that is, before the worker thread starts), which shouldn't
+happen unless memory is exhausted or pthread has run out of resources.
+Exceptions arising during execution of the task, if not caught by a
+handler procedure, will terminate the program.  Exceptions thrown by
+the handler procedure will propagate out of g-main-loop-run.
+
 This procedure uses g-idle-add: see the introductory remarks about
 that.
 
-Here is an example:
+Here is an example of the use of await-glib-task-in-thread:
 
 ```scheme
 (define main-loop (g-main-loop-new #f #f))
@@ -71,16 +76,22 @@ await-glib-task-in-thread) while 'thunk' is running other events in
 the main loop will not make progress.  This is not particularly useful
 except, say, when called by the main loop thread for the purpose of
 bringing the loop to an end at its own place in the event queue, or
-for composing results with compose-a-sync (see the
-[[(a-sync compose)|compose]] module).
+for co-operative multi-tasking, say by composing tasks with
+compose-a-sync (see the [[(a-sync compose)|compose]] module).
 
 This procedure must (like the a-sync procedure) be called in the same
 thread as that in which the default glib main loop runs.
 
+Exceptions may propagate out of this procedure if they arise while
+setting up (that is, before the task starts), which shouldn't happen
+unless memory is exhausted.  Exceptions arising during execution of
+the task, if not caught locally, will propagate out of
+g-main-loop-run.
+
 This procedure uses g-idle-add: see the introductory remarks about
 that.
 
-Here is an example:
+Here is an example of the use of await-glib-task:
 
 ```scheme
 (define main-loop (g-main-loop-new #f #f))
@@ -107,7 +118,12 @@ the event loop.
 This procedure must (like the a-sync procedure) be called in the same
 thread as that in which the default glib main loop runs.
 
-Here is an example:
+Exceptions may propagate out of this procedure if they arise while
+setting up (that is, before the first call to 'await' is made), which
+shouldn't happen unless memory is exhausted.  Exceptions thrown by
+'thunk', if not caught locally, will propagate out of g-main-loop-run.
+
+Here is an example of the use of await-glib-timeout:
 
 ```scheme
 (define main-loop (g-main-loop-new #f #f))
@@ -156,6 +172,11 @@ Because this procedure takes a 'resume' argument derived from the
 a-sync procedure, it must (like the a-sync procedure) in practice be
 called in the same thread as that in which the default glib main loop
 runs.
+
+This procedure should not throw an exception unless memory is
+exhausted, or guile-glib throws for some other reason.  If 'proc'
+throws, say because of port errors, and the exception is not caught
+locally, it will propagate out of g-main-loop-run.
 
 As an example of how to use a-sync-glib-read-watch, here is the
 implementation of await-glib-getline:
@@ -214,7 +235,12 @@ implemented using a-sync-glib-read-watch.  If an exceptional condition
 This procedure must (like the a-sync procedure) be called in the same
 thread as that in which the default glib main loop runs.
 
-Here is an example:
+Exceptions may propagate out of this procedure if they arise while
+setting up (that is, before the first call to 'await' is made), which
+shouldn't happen if memory is not exhausted.  Subsequent exceptions
+(say, because of port errors) will propagate out of g-main-loop-run.
+
+Here is an example of the use of await-glib-getline:
 
 ```scheme
 (define main-loop (g-main-loop-new #f #f))
@@ -252,3 +278,8 @@ Because this procedure takes a 'resume' argument derived from the
 a-sync procedure, it must (like the a-sync procedure) in practice be
 called in the same thread as that in which the default glib main loop
 runs.
+
+This procedure should not throw an exception unless memory is
+exhausted, or guile-glib throws for some other reason.  If 'proc'
+throws, say because of port errors, and the exception is not caught
+locally, it will propagate out of g-main-loop-run.
