@@ -30,6 +30,7 @@ await-geteveryline! and await-getsomelines! procedures from version
 passed to the watch should not exceed FD_SETSIZE.  Normally, by
 default the maximum soft user limit for open files is the same as
 FD_SETSIZE, and it is best if this situation is retained by user code.
+
 This module provides the following procedures:
 
 ***
