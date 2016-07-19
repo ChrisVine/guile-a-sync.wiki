@@ -709,5 +709,5 @@ exhausted.  If 'proc' throws, say because of port errors, and the
 exception is not caught locally, it will propagate out of
 event-loop-run!.
 
-The [[(async event-loop)|event loop]] module also loads the [[(a-sync monotonic-time)|monotonic time]]
+The [[(a-sync event-loop)|event loop]] module also loads the [[(a-sync monotonic-time)|monotonic time]]
 module.
