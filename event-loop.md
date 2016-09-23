@@ -265,8 +265,8 @@ throttling is likely to be applied to it when calling event-post! -
 see the documentation on make-event-loop for further details.
 
 The 'loop' (event loop) argument is optional: this procedure operates
-on the event loop passed in as an argument, or if none is passed (or
-#f is passed), on the default event loop.  This procedure is thread
+on the event loop passed in as an argument, or if none is passed (or #f
+is passed), on the default event loop.  This procedure is thread
 safe - any thread may call it.
 
 This procedure is first available in version 0.8 of this library.
