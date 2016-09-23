@@ -54,6 +54,12 @@ started.  It is usually a mistake to call this procedure twice: if
 there are asynchronous events pending (that is, if event-loop-run!
 has not returned) you will probably not get the results you expect.
 
+Note that if a default event-loop is constructed for you because no
+argument is passed (or #f is passed), no throttling arguments are
+applied to it (see the documentation on make-event-loop for more about
+that).  If throttling is wanted, the make-event-loop procedure should
+be called explicitly and the result passed to this procedure.
+
 ***
 `(get-default-event-loop)`
 
@@ -61,9 +67,31 @@ This returns the default loop set by the set-default-event-loop!
 procedure, or #f if none has been set.
 
 ***
-`(make-event-loop)`
+`(make-event-loop [throttle-threshold throttle delay])`
 
-This constructs a new event loop object.
+This constructs a new event loop object.  From version 0.8, this
+procedure optionally takes two throttling arguments for backpressure
+when applying the event-post! procedure to the event loop.  The
+'throttle-threshold' argument specifies the number of unexecuted tasks
+queued for execution, by virtue of calls to event-post!, at which
+throttling will first be applied.  Where the threshold is exceeded,
+throttling proceeds by adding a wait to any thread which calls the
+event-post! procedure, equal to the cube of the number of times (if
+any) by which the number of queued tasks exceeds the threshold
+multiplied by the value of 'threshold-delay'.  The value of
+'threshold-delay' should be given in microseconds.  Throttling is only
+applied where the call to event-post! is made in a thread other than
+the one in which the event loop runs.
+
+So if the threshold given is 10000 tasks and the delay given is 1000
+microseconds, upon 10000 unexecuted tasks accumulating a delay of 1000
+microseconds will be applied to callers of event-post! which are not
+in the event loop thread, at 20000 unexecuted tasks a delay of 8000
+microseconds will be applied, and at 30000 unexecuted tasks a delay of
+27000 microseconds will be applied, and so on.
+
+If throttle-threshold and throttle-delay arguments are not provided
+(or #f is passed for them), then no throttling takes place.
 
 ***
 `(event-loop? obj)`
@@ -197,6 +225,11 @@ This procedure should not throw an exception unless memory is
 exhausted.  If the 'action' callback throws, and the exception is not
 caught locally, it will propagate out of event-loop-run!.
 
+Where this procedure is called by other than the event loop thread,
+throttling may take place if the number of posted callbacks waiting to
+execute exceeds the threshold set for the event loop - see the
+documentation on make-event-loop for further details.
+
 ***
 `(timeout-post! msecs action [loop])`
 
@@ -220,6 +253,22 @@ The 'loop' (event loop) argument is optional.  This procedure stops
 the timeout with the given tag from executing in the event loop passed
 in as an argument, or if none is passed (or #f is passed), in the
 default event loop.  It may be called by any thread.
+
+***
+`(event-loop-tasks [loop])`
+This procedure returns the number of callbacks posted to an event loop
+with the event-post! procedure which at the time still remain queued
+for execution.  Amongst other things, it can be used by a calling
+thread which is not the event loop thread to determine whether
+throttling is likely to be applied to it when calling event-post! -
+see the documentation on make-event-loop for further details.
+
+The 'el' (event loop) argument is optional: this procedure operates on
+the event loop passed in as an argument, or if none is passed (or #f
+is passed), on the default event loop.  This procedure is thread safe
+- any thread may call it.
+
+This procedure is first available in version 0.8 of this library.
 
 ***
 `(event-loop-block! val [loop])`
@@ -274,6 +323,10 @@ thread as that in which the event loop runs, where the result of
 calling 'thunk' will be received.  As mentioned above, the thunk
 itself will run in its own thread.
 
+As the worker thread calls event-post!, it might be subject to
+throttling by the event loop concerned.  See the documentation on the
+make-event-loop procedure for further information about that.
+
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the worker thread starts), which shouldn't
 happen unless memory is exhausted or pthread has run out of resources.
@@ -296,6 +349,69 @@ Here is an example of the use of await-task-in-thread!:
 ```
 
 ***
+`(await-task-in-event-loop! await resume [waiter] worker thunk)`
+
+The 'waiter' argument is optional.  The 'worker' argument is an event
+loop running in a different thread than the one in which this
+procedure is called, and is the one in which 'thunk' will be executed
+by posting an event to that loop.  The result of executing 'thunk'
+will then be posted to the event loop specified by the 'waiter'
+argument, or to the default event loop if no 'waiter' argument is
+provided or if #f is provided as the 'waiter' argument, and will
+comprise this procedure's return value.  This procedure is intended to
+be called in a waitable procedure invoked by a-sync.  It will normally
+be necessary to call event-loop-block! on 'waiter' (or on the default
+event loop) before invoking this procedure.
+
+This procedure calls 'await' and must (like the a-sync procedure) be
+called in the same thread as that in which the 'waiter' or default
+event loop runs (as the case may be).
+
+This procedure acts as a form of channel through which two different
+event loops may communicate.  It also offers a means by which a master
+event loop (the waiter or default event loop) may allocate work to
+worker event loops for execution.  It would be nice to have a pool of
+worker event loops for the purpose, but that is a work for the future.
+
+Depending on the circumstances, it may be desirable to provide
+throttling arguments when constructing the 'worker' event loop, in
+order to enable backpressure to be supplied if the 'worker' event loop
+becomes overloaded: see the documentation on the make-event-loop
+procedure for further information about that.  (This procedure calls
+event-post! in both the 'waiter' and 'worker' event loops by the
+respective threads of the other, so either could be subject to
+throttling.)
+
+Exceptions may propagate out of this procedure if they arise while
+setting up, which shouldn't happen unless memory is exhausted or
+pthread has run out of resources.  Exceptions arising during execution
+of the task, if not caught locally, will propagate out of the
+event-loop-run! procedure called for the 'worker' event loop.
+
+This procedure is first available in version 0.8 of this library.
+
+Here is an example of the use of await-task-in-event-loop!:
+
+```scheme
+(define waiter (make-event-loop))
+(define worker (make-event-loop))
+(event-loop-block! #t waiter)
+(event-loop-block! #t worker)
+
+(call-with-new-thread
+ (lambda ()
+   (event-loop-run! worker)))
+
+(a-sync (lambda (await resume)
+	  (let ((res
+		 (await-task-in-event-loop! await resume waiter worker
+					    (lambda ()
+					      (+ 5 10)))))
+	    (simple-format #t "~A\n" res)
+(event-loop-run! waiter)
+```
+
+***
 `(await-task! await resume [loop] thunk)`
 
 The 'loop' argument is optional.  This is a convenience procedure for
@@ -314,6 +430,14 @@ module).
 
 This procedure must (like the a-sync procedure) be called in the same
 thread as that in which the event loop runs.
+
+This procedure calls event-post! in the event loop concerned.  This is
+done in the same thread as that in which the event loop runs so it
+cannot of itself be throttled.  However it may contribute to the
+number of accumulated unexecuted tasks in the event loop and therefore
+contribute to the throttling of other threads by the loop.  See the
+documentation on the make-event-loop procedure for further information
+about that.
 
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the task starts), which shouldn't happen
