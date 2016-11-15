@@ -394,9 +394,9 @@ This procedure is first available in version 0.8 of this library.
 Here is an example of the use of await-task-in-event-loop!:
 
 ```scheme
-(define waiter (make-event-loop))
+(set-default-event-loop!)     ;; if none has yet been set
 (define worker (make-event-loop))
-(event-loop-block! #t waiter)
+(event-loop-block! #t)        ;; because the task runs in another thread
 (event-loop-block! #t worker)
 
 (call-with-new-thread
@@ -405,11 +405,13 @@ Here is an example of the use of await-task-in-event-loop!:
 
 (a-sync (lambda (await resume)
 	  (let ((res
-		 (await-task-in-event-loop! await resume waiter worker
+		 (await-task-in-event-loop! await resume worker
 					    (lambda ()
 					      (+ 5 10)))))
 	    (simple-format #t "~A\n" res)
-(event-loop-run! waiter)
+	    (event-loop-block! #f worker)
+	    (event-loop-block! #f))))
+(event-loop-run!)
 ```
 
 ***
@@ -455,6 +457,219 @@ Here is an example of the use of await-task!:
                          (await-task! await resume
                                       (lambda ()
                                         (+ 1 1))))))
+(event-loop-run!)
+```
+
+***
+`(await-generator-in-thread! await resume [loop] generator proc [handler])`
+
+The 'loop' and 'handler' arguments are optional.  The 'generator'
+argument is a procedure taking one argument, namely a yield argument
+(see the documentation on the make-iterator procedure for further
+details).  This await-generator-in-thread! procedure will run
+'generator' in its own worker thread, and whenever 'generator' yields
+a value will cause 'proc' to execute in the event loop specified by
+the 'loop' argument (or in the default event loop if no 'loop'
+argument is provided or if #f is provided as the 'loop' argument -
+pattern matching is used to detect the type of the third argument).
+
+'proc' should be a procedure taking a single argument, namely the
+value yielded by the generator.  If the optional 'handler' argument is
+provided, then that handler will be run in the event loop thread if
+'generator' throws; otherwise the program will terminate if an
+unhandled exception propagates out of 'generator'.  'handler' should
+take the same arguments as a guile catch handler (this is implemented
+using catch).
+
+This procedure calls 'await' and will return when the generator has
+finished or, if 'handler' is provided, upon the generator throwing an
+exception.  This procedure will return #f if the generator completes
+normally, or 'guile-a-sync-thread-error if the generator throws an
+exception and 'handler' is run (the 'guile-a-sync-thread-error symbol
+is reserved to the implementation and should not be yielded by the
+generator).
+
+This procedure is intended to be called in a waitable procedure
+invoked by a-sync.  It will normally be necessary to call
+event-loop-block! before invoking this procedure.
+
+This procedure must (like the a-sync procedure) be called in the same
+thread as that in which the event loop runs.  As mentioned above, the
+generator itself will run in its own thread.
+
+As the worker thread calls event-post!, it might be subject to
+throttling by the event loop concerned.  See the documentation on the
+make-event-loop procedure for further information about that.
+
+Exceptions may propagate out of this procedure if they arise while
+setting up (that is, before the worker thread starts), which shouldn't
+happen unless memory is exhausted or pthread has run out of resources.
+Exceptions arising during execution of the generator, if not caught by
+a handler procedure, will terminate the program.  Exceptions thrown by
+the handler procedure will propagate out of event-loop-run!.
+Exceptions thrown by 'proc', if not caught locally, will also
+propagate out of event-loop-run!.
+
+This procedure is first available in version 0.9 of this library.
+
+Here is an example of the use of await-generator-in-thread!:
+
+```scheme
+(set-default-event-loop!) ;; if none has yet been set
+(a-sync (lambda (await resume)
+          (await-generator-in-thread! await resume
+                                      (lambda (yield)
+                                        (let loop ((count 0))
+                                          (when (< count 5)
+                                            (yield (* 2 count))
+                                            (loop (1+ count)))))
+                                      (lambda (val)
+                                        (display val)
+                                        (newline)))
+          (event-loop-block! #f)))
+(event-loop-block! #t) ;; because the generator runs in another thread
+(event-loop-run!)
+```
+
+***
+`(await-generator-in-event-loop! await resume [waiter] worker generator proc)`
+
+The 'waiter' argument is optional.  The 'worker' argument is an event
+loop running in a different thread than the one in which this
+procedure is called.  The 'generator' argument is a procedure taking
+one argument, namely a yield argument (see the documentation on the
+make-iterator procedure for further details).  This
+await-generator-in-event-loop! procedure will cause 'generator' to run
+in the 'worker' event loop, and whenever 'generator' yields a value
+this will cause 'proc' to execute in the event loop specified by the
+'waiter' argument, or in the default event loop if no 'waiter'
+argument is provided or if #f is provided as the 'waiter' argument.
+'proc' should be a procedure taking a single argument, namely the
+value yielded by the generator.
+
+This procedure is intended to be called in a waitable procedure
+invoked by a-sync.  It will normally be necessary to call
+event-loop-block! on 'waiter' (or on the default event loop) before
+invoking this procedure.
+
+This procedure calls 'await' and will return when the generator has
+finished.  It must (like the a-sync procedure) be called in the same
+thread as that in which the 'waiter' or default event loop runs (as
+the case may be).
+
+This procedure acts, with await-task-in-event-loop!, as a form of
+channel through which two different event loops may communicate.  It
+also offers a means by which a master event loop (the waiter or
+default event loop) may allocate work to worker event loops for
+execution.  It would be nice to have a pool of worker event loops for
+the purpose, but that is a work for the future.
+
+Depending on the circumstances, it may be desirable to provide
+throttling arguments when constructing the 'worker' event loop, in
+order to enable backpressure to be supplied if the 'worker' event loop
+becomes overloaded: see the documentation on the make-event-loop
+procedure for further information about that.
+(This procedure calls event-post! in both the 'waiter' and 'worker'
+event loops by the respective threads of the other, so either could
+be subject to throttling.)
+
+Exceptions may propagate out of this procedure if they arise while
+setting up, which shouldn't happen unless memory is exhausted or
+pthread has run out of resources.  Exceptions arising during execution
+of the generator, if not caught locally, will propagate out of the
+event-loop-run! procedure called for the 'worker' event loop.
+Exceptions arising during the execution of 'proc', if not caught
+locally, will propagate out of the event-loop-run! procedure called
+for the 'waiter' or default event loop (as the case may be).
+
+This procedure is first available in version 0.9 of this library.
+
+Here is an example of the use of await-generator-in-event-loop!:
+
+```scheme
+(set-default-event-loop!)     ;; if none has yet been set
+(define worker (make-event-loop))
+(event-loop-block! #t)        ;; because the generator runs in another thread
+(event-loop-block! #t worker)
+
+(call-with-new-thread
+ (lambda ()
+   (event-loop-run! worker)))
+
+(a-sync (lambda (await resume)
+          (await-generator-in-event-loop! await resume worker
+                                          (lambda (yield)
+                                            (let loop ((count 0))
+                                              (when (< count 5)
+                                                (yield (* 2 count))
+                                                (loop (1+ count)))))
+                                          (lambda (val)
+                                            (display val)
+                                            (newline)))
+          (event-loop-block! #f worker)
+          (event-loop-block! #f)))
+(event-loop-run!)
+```
+
+***
+`(await-generator! await resume [loop] generator proc)`
+
+The 'loop' argument is optional.  The 'generator' argument is a
+procedure taking one argument, namely a yield argument (see the
+documentation on the make-iterator procedure for further details).
+This await-generator! procedure will run 'generator', and whenever
+'generator' yields a value will cause 'proc' to execute in the event
+loop specified by the 'loop' argument, or in the default event loop if
+no 'loop' argument is provided or #f is provided as the 'loop'
+argument.  'proc' should be a procedure taking a single argument,
+namely the value yielded by the generator.  Each time 'proc' runs it
+will do so as a separate event in the event loop and so be
+multi-plexed with other events.
+
+This procedure must (like the a-sync procedure) be called in the same
+thread as that in which the event loop runs.
+
+This procedure is intended to be called in a waitable procedure
+invoked by a-sync.  It is the single-threaded corollary of
+await-generator-in-thread!.  This means that (unlike with
+await-generator-in-thread!) while 'generator' is running other
+events in the event loop will not make progress, so blocking calls
+(other than to the yield procedure) should not be made in 'generator'.
+This procedure can be useful for the purpose of implementing
+co-operative multi-tasking, say by composing tasks with
+compose-a-sync (see compose.scm).
+
+This procedure calls event-post! in the event loop concerned.  This is
+done in the same thread as that in which the event loop runs so it
+cannot of itself be throttled.  However it may contribute to the
+number of accumulated unexecuted tasks in the event loop and therefore
+contribute to the throttling of other threads by the loop.  See the
+documentation on the make-event-loop procedure for further information
+about that.
+
+Exceptions may propagate out of this procedure if they arise while
+setting up (that is, before the task starts), which shouldn't happen
+unless memory is exhausted.  Exceptions arising during execution of
+the generator, if not caught locally, will propagate out of
+await-generator!.  Exceptions thrown by 'proc', if not caught locally,
+will propagate out of event-loop-run!.
+
+This procedure is first available in version 0.9 of this library.
+
+Here is an example of the use of await-generator!:
+
+```scheme
+(set-default-event-loop!) ;; if none has yet been set
+(a-sync (lambda (await resume)
+          (await-generator! await resume
+                            (lambda (yield)
+                              (let loop ((count 0))
+                                (when (< count 5)
+                                  (yield (* 2 count))
+                                  (loop (1+ count)))))
+                            (lambda (val)
+                              (display val)
+                              (newline)))))
 (event-loop-run!)
 ```
 
@@ -689,7 +904,8 @@ Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), which
 shouldn't happen unless memory is exhausted.  Subsequent exceptions
 (say, because of port or conversion errors) will propagate out of
-event-loop-run!.
+event-loop-run!.  Exceptions thrown by 'proc', if not caught locally,
+will also propagate out of event-loop-run!.
 
 This procedure is available from version 0.3.  From version 0.6, the
 bytes comprising the input text will be converted to their string
@@ -763,7 +979,8 @@ Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), which
 shouldn't happen unless memory is exhausted.  Subsequent exceptions
 (say, because of port or conversion errors) will propagate out of
-event-loop-run!.
+event-loop-run!.  Exceptions thrown by 'proc', if not caught locally,
+will also propagate out of event-loop-run!.
 
 This procedure is available from version 0.4.  From version 0.6, the
 bytes comprising the input text will be converted to their string
