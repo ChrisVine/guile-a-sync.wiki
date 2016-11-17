@@ -12,3 +12,5 @@ The guile-a-sync library is provided in five modules:
 * [[(a-sync monotonic-time)|monotonic time]] - enables monotonic time to be used for timeouts
 * [[(a-sync gnome-glib)|gnome glib]] - provides some convenience await procedures for the glib main loop
 * [[(a-sync compose)|compose]] - provides the compose-a-sync macro interface for the a-sync coroutines
+
+For an overview of the operation of this library, see the [[general overview|overview]]
