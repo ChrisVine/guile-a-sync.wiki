@@ -34,14 +34,14 @@ the timeout expires):
 (let ((loop (make-event-loop))
       (ret #f))
   (a-sync (lambda (await resume)
-	    (await-timeout! await resume loop
-			    100
-			    (lambda () #f))))
+            (await-timeout! await resume loop
+                            100
+                            (lambda () #f))))
   (a-sync (lambda (await resume)
-	    (set! ret 
-		  (await-task! await resume loop
-			       (lambda ()
-				 (+ 1 1))))))
+            (set! ret 
+                  (await-task! await resume loop
+                               (lambda ()
+                                 (+ 1 1))))))
   (event-loop-run! loop)
   (display ret)(newline))
 ```
