@@ -5,14 +5,14 @@ Asynchronous programming using coroutines might mitigate "callback
 hell", but it can still be troublesome to think about.  It can help to
 compare it to threads.
 
-Each 'a-sync' block (see [[(a-sync coroutines)|coroutines]] or
+Each 'a-sync' block (see [[(a-sync coroutines)|coroutines]]) or
 'compose-a-sync' block (see [[(a-sync compose)|compose]]) is a
 separate unit of computation, which appears within itself to proceed
 sequentially even though in fact it executes asynchronously on an
 event loop.  Each such block also appears to execute concurrently with
-other 'a-sync' or 'compose-a-sync' blocks using the same event loop.
-Each 'a-sync' or 'compose-a-sync' block is therefore in some sense
-analogous to a thread of execution.
+other 'a-sync' or 'compose-a-sync' blocks running on the same event
+loop.  Each 'a-sync' or 'compose-a-sync' block is therefore in some
+sense analogous to a thread of execution.
 
 If the event loop provided by the [[(a-sync event-loop)|event loop]]
 module is in use, the mechanism by which these "psuedo-threads"
@@ -48,7 +48,7 @@ the timeout expires):
 
 Apart from joining on event-loop-run!, there is no built in
 abstraction for two "pseudo-threads" (that is two 'a-sync' or
-'compose-a-sync' blocks) running in the same event loop to
+'compose-a-sync' blocks) running on the same event loop to
 intercommunicate.  This can be done using shared data (helped by the
 fact that all the mutation would be carried out in the same native OS
 thread, the event-loop thread), but at present it is messy.  Instead
