@@ -9,14 +9,14 @@ single threaded.
 However, the event loop provided by this module does support multiple
 threads.  Most of the event loop procedures in this module are thread
 safe and may be called in any thread.  The thread safe procedures are
-event-loop-run!  (as mentioned, this will cause the event loop to run
+event-loop-run! (as mentioned, this will cause the event loop to run
 in the thread which calls it), event-loop-block!, event-loop-quit!,
-event-post!, event-loop-add-read-watch!, event-loop-add-write-watch!,
-event-loop-remove-read-watch!, event-loop-remove-write-watch!,
-timeout-post! and timeout-remove!.  In particular, event-post! allows
-worker threads to post an event to an event loop, say with the result
-of a computation, so that the event callback will execute in the event
-loop thread.
+event-post!, event-loop-tasks, event-loop-add-read-watch!,
+event-loop-add-write-watch!, event-loop-remove-read-watch!,
+event-loop-remove-write-watch!, timeout-post! and timeout-remove!.  In
+particular, event-post! allows worker threads to post an event to an
+event loop, say with the result of a computation, so that the event
+callback will execute in the event loop thread.
 
 The file watches provided by this module use guile's wrapper for the
 select() system call.  This has two consequences.  First, in linux
@@ -26,10 +26,29 @@ non-blocking using the guile wrapper for the fcntl() system call in
 order to prevent a blocking read where it is not expected
 (EAGAIN/EWOULDBLOCK is handled correctly by the await-getline!,
 await-geteveryline! and await-getsomelines! procedures from version
-0.5).  Secondly, with select() the file descriptor value of a port
-passed to the watch should not exceed FD_SETSIZE.  Normally, by
-default the maximum soft user limit for open files is the same as
-FD_SETSIZE, and it is best if this situation is retained by user code.
+0.5, and by await-put-string!).  Secondly, with select() the file
+descriptor value of a port passed to the watch should not exceed
+FD_SETSIZE.  Normally, by default the maximum soft user limit for open
+files is the same as FD_SETSIZE, and it is best if this situation is
+retained by user code.
+
+Where a file watch on a file descriptor or port has been added with
+event-loop-add-read-watch! or event-loop-add-write-watch!, the event
+loop should be treated as owning the status of the descriptor or port
+until it has subsequently been removed with
+event-loop-remove-read-watch! or event-loop-remove-write-watch!.  In
+particular, if the watch is on a port, an error in the fileno
+procedure will arise at some point if the port is closed (say by
+calling close, close-port, close-input-port or close-output-port)
+before its watch has been removed from the event loop; if the watch is
+on a file descriptor and the descriptor value is reused by the
+operating system, there may be a phantom watch on the new descriptor.
+Also note that if a worker thread other than the event loop thread
+removes the watch and immediately follows it with a close of the port
+or descriptor, the file watch callback may be called once in
+consequence, so in such a case either the callback should be ready to
+handle a possibly closed port or descriptor or the worker thread
+should post the closing as an event using event-post!.
 
 This module provides the following procedures:
 
@@ -138,9 +157,7 @@ to this watch should usually exhaust the buffer by calling drain-input
 or by looping on char-ready?).
 
 This procedure should not throw an exception unless memory is
-exhausted.  If 'proc' throws, say because of port errors, and the
-exception is not caught locally, it will propagate out of
-event-loop-run!.
+exhausted.
 
 ***
 `(event-loop-add-write-watch! file proc [loop])`
@@ -177,14 +194,12 @@ buffer flush, and if the size of the buffer is greater than the number
 of characters that the file can receive without blocking, blocking
 might still occur.  Unless the port will carry out a partial flush in
 such a case, this procedure will therefore generally work best with
-unbuffered ports (say by using the open-file or fdopen procedure with
-the '0' mode option or the R6RS open-file-input-port procedure with a
-buffer-mode of none, or by calling setvbuf).
+unbuffered ports (say by using the open-file, fdopen or duplicate-port
+procedure with the '0' mode option or the R6RS open-file-input-port
+procedure with a buffer-mode of none, or by calling setvbuf).
 
 This procedure should not throw an exception unless memory is
-exhausted.  If 'proc' throws, say because of port errors, and the
-exception is not caught locally, it will propagate out of
-event-loop-run!.
+exhausted.
 
 ***
 `(event-loop-remove-read-watch! file [loop])`
@@ -928,6 +943,7 @@ byte will be discarded (this did not occur with earlier versions).
 
 Here is an example of the use of await-geteveryline! (because the
 keyboard has no end-of-file, use Ctrl-C to exit this code snippet):
+
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
@@ -1002,6 +1018,7 @@ line-feed (\r\n) combination, as from version 0.6 any carriage return
 byte will be discarded (this did not occur with earlier versions).
 
 Here is an example of the use of await-getsomelines!:
+
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (a-sync (lambda (await resume)
@@ -1051,5 +1068,111 @@ exhausted.  If 'proc' throws, say because of port errors, and the
 exception is not caught locally, it will propagate out of
 event-loop-run!.
 
+As an example of how to use a-sync-write-watch!, here is the
+implementation of await-put-string!:
+
+```scheme
+(define await-put-string! 
+  (case-lambda
+    ((await resume port text) (await-put-string! await resume #f port text))
+    ((await resume loop port text)
+     (define index 0)
+     (define bv
+       (let ((encoding (or (port-encoding port)
+                           (fluid-ref %default-port-encoding)
+                           "ISO-8859-1"))
+             (conversion-strategy (port-conversion-strategy port)))
+         (iconv:string->bytevector text encoding conversion-strategy)))
+     (define length (bytevector-length bv))
+     (a-sync-write-watch! resume
+                          port
+                          (lambda (status)
+                            (if (eq? status 'excpt)
+                                #f
+                                (catch 'system-error
+                                  (lambda ()
+                                    (let next ()
+                                      (if (= index length)
+                                          #t
+                                          (begin
+                                            (put-u8 port (bytevector-u8-ref bv index))
+                                            (set! index (1+ index))
+                                            (next)))))
+                                  (lambda args
+                                    (if (or (= EAGAIN (system-error-errno args))
+                                            (and (defined? 'EWOULDBLOCK) 
+                                                 (= EWOULDBLOCK (system-error-errno args))))
+                                        'more
+                                        (apply throw args))))))
+                          loop)
+     (let next ((res (await)))
+       (if (eq? res 'more)
+           (next (await))
+           (begin
+             (event-loop-remove-write-watch! port loop)
+             res))))))
+```
+
+***
+`(await-put-string! await resume [loop] port text)`
+
+This is a convenience procedure for use in an event loop, which will
+start a write watch on 'port' for writing a string to the port.  It
+calls 'await' while waiting for output to become available.  Provided
+'port' is a non-blocking port, the event loop will not be blocked by
+this procedure even if only individual characters can be written at
+any one time.  It is intended to be called in a waitable procedure
+invoked by a-sync, and this procedure is implemented using
+a-sync-write-watch!.  If an exceptional condition ('excpt) is
+encountered, #f will be returned, otherwise #t will be returned (but
+an exceptional condition should never be encountered on an output
+port).  The 'loop' argument is optional: this procedure operates on
+the event loop passed in as an argument, or if none is passed (or #f
+is passed), on the default event loop.
+
+'port' must be a non-blocking port, or this procedure may block the
+event loop when writing.  It can be made non-blocking with this:
+
+```scheme
+(fcntl [port] F_SETFL (logior O_NONBLOCK
+                      (fcntl [port] F_GETFL)))
+```
+
+In addition, it should be unbuffered (say by using the open-file,
+fdopen or duplicate-port procedure with the '0' mode option, or by
+calling setvbuf), or any buffer flushing operation may also block.  In
+consequence, if a lot of text is to be passed, it may be worth
+checking whether using conventional buffered blocking output in a task
+started by await-task-in-thread!  or await-task-in-event-loop! offers
+better performance.
+
+This procedure must (like the a-sync procedure) be called in the same
+thread as that in which the event loop runs.
+
+Exceptions may propagate out of this procedure if they arise while
+setting up (that is, before the first call to 'await' is made), which
+shouldn't happen unless memory is exhausted or a conversion error is
+encountered.  Subsequent exceptions (say, because of port errors) will
+propagate out of event-loop-run!.
+
+The bytes to be sent will be converted from the passed in string
+representation using the encoding of 'port' if a port encoding has
+been set, or otherwise using the program's default port encoding, or
+if neither has been set using iso-8859-1 (Latin-1).  Exceptions from
+conversion errors will propagate out of this procedure when setting up
+if conversion fails and a conversion strategy of 'error is in effect.
+This procedure uses the conversion strategy for 'port' (which defaults
+at program start-up to 'substitute).
+
+If CR-LF line endings are to be written when outputting the string,
+the '\r' character (as well as the '\n' character) must be embedded in
+the string.
+
+This procedure is first available in version 0.10 of this library.
+
+An example of the use of this procedure can be found in the
+example-socket.scm file in the docs directory.
+
+***
 The [[(a-sync event-loop)|event loop]] module also loads the [[(a-sync monotonic-time)|monotonic time]]
 module.

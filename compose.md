@@ -44,8 +44,8 @@ event loop as its third argument, followed by such further arguments
 as it requires.  All of the await-task!, await-task-in-thread!,
 await-task-in-event-loop!, await-generator!,
 await-generator-in-thread!, await-generator-in-event-loop!,
-await-timeout!, await-getline!, await-geteveryline! and
-await-getsomelines! procedures provided by the
+await-timeout!, await-getline!, await-geteveryline!,
+await-getsomelines! and await-put-string! procedures provided by the
 [[(a-sync event-loop)|event loop]] module are
 'compose-a-sync'-capable.  In addition, to make an ordinary body of
 code which does not block (and which does not need to invoke a-sync's
@@ -74,8 +74,8 @@ to it.  The compose-a-sync macro will do it for you.
 ```
 
 The await-glib-task, await-glib-task-in-thread, await-glib-generator,
-await-glib-generator-in-thread, await-glib-timeout and
-await-glib-getline procedures in the [[(a-sync gnome-glib)|gnome glib]]
+await-glib-generator-in-thread, await-glib-timeout, await-glib-getline
+and await-glib-put-string procedures in the [[(a-sync gnome-glib)|gnome glib]]
 module also meet the 'compose-a-sync'-capable requirements.  Here is
 the same example using those procedures:
 
