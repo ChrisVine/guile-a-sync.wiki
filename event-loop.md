@@ -1022,7 +1022,7 @@ will continue after a line of text has been received in order to
 receive further lines.  The watch will not end until end-of-file or an
 exceptional condition ('excpt) is reached.  In the event of that
 happening, this procedure will end and return an end-of-file object or
-#f respectively.
+\#f respectively.
 
 A port can be made non-blocking with this:
 
