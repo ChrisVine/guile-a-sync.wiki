@@ -6,6 +6,7 @@
 
 * [[(a-sync coroutines)|coroutines]]
 * [[(a-sync event-loop)|event loop]]
+* [[(a-sync sockets)|sockets]]
 * [[(a-sync monotonic-time)|monotonic time]]
 * [[(a-sync gnome-glib)|gnome glib]]
 * [[(a-sync compose)|compose]]
