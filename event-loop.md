@@ -967,20 +967,26 @@ thread as that in which the event loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), which
-shouldn't happen unless memory is exhausted.  Subsequent exceptions
-(say, because of port or conversion errors) will propagate out of
-event-loop-run!.
+shouldn't happen unless memory is exhausted.  With versions of this
+library before 0.13, any exceptions because of read errors or
+conversion errors would propagate out of event-loop-run! and could not
+be caught locally.  Having read or conversion errors interfering with
+anything using the event loop in this way was not a good approach, so
+from version 0.13 of this library all read or conversion exceptions
+will propagate in the first instance out of this procedure so that
+they may be caught locally, say by putting a catch expression around
+the call to this procedure, and only out of event-loop-run! if not
+caught in that way.
 
 From version 0.6, the bytes comprising the input text will be
 converted to their string representation using the encoding of 'port'
 if a port encoding has been set, or otherwise using the program's
 default port encoding, or if neither has been set using iso-8859-1
-(Latin-1).  Exceptions from conversion errors will, as mentioned,
-propagate out of event-loop-run!.  Conversion errors should not arise
-with iso-8859-1 encoding, although the string may not necessarily have
-the desired meaning for the program concerned if the input encoding is
-in fact different.  From version 0.7, this procedure uses the
-conversion strategy for 'port' (which defaults at program start-up to
+(Latin-1).  Exceptions from conversion errors should not arise with
+iso-8859-1 encoding, although the string may not necessarily have the
+desired meaning for the program concerned if the input encoding is in
+fact different.  From version 0.7, this procedure uses the conversion
+strategy for 'port' (which defaults at program start-up to
 'substitute); version 0.6 instead always used a conversion strategy of
 'error if encountering unconvertible characters).
 
@@ -1044,24 +1050,30 @@ thread as that in which the event loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), which
-shouldn't happen unless memory is exhausted.  Subsequent exceptions
-(say, because of port or conversion errors) will propagate out of
-event-loop-run!.  Exceptions thrown by 'proc', if not caught locally,
-will also propagate out of event-loop-run!.
+shouldn't happen unless memory is exhausted.  With versions of this
+library before 0.13, any exceptions because of read errors or
+conversion errors would propagate out of event-loop-run! and could not
+be caught locally.  Having read or conversion errors interfering with
+anything using the event loop in this way was not a good approach, so
+from version 0.13 of this library all read or conversion exceptions
+will propagate in the first instance out of this procedure so that
+they may be caught locally, say by putting a catch expression around
+the call to this procedure, and only out of event-loop-run! if not
+caught in that way.  Exceptions raised by 'proc', if not caught
+locally, will also propagate out of event-loop-run!.
 
 This procedure is available from version 0.3.  From version 0.6, the
 bytes comprising the input text will be converted to their string
 representation using the encoding of 'port' if a port encoding has
 been set, or otherwise using the program's default port encoding, or
 if neither has been set using iso-8859-1 (Latin-1).  Exceptions from
-conversion errors will, as mentioned, propagate out of
-event-loop-run!.  Conversion errors should not arise with iso-8859-1
-encoding, although strings may not necessarily have the desired
-meaning for the program concerned if the input encoding is in fact
-different.  From version 0.7, this procedure uses the conversion
-strategy for 'port' (which defaults at program start-up to
-'substitute); version 0.6 instead always used a conversion strategy of
-'error if encountering unconvertible characters).
+conversion errors should not arise with iso-8859-1 encoding, although
+strings may not necessarily have the desired meaning for the program
+concerned if the input encoding is in fact different.  From version
+0.7, this procedure uses the conversion strategy for 'port' (which
+defaults at program start-up to 'substitute); version 0.6 instead
+always used a conversion strategy of 'error if encountering
+unconvertible characters).
 
 From version 0.6, this procedure may be used with an end-of-line
 representation of either a line-feed (\n) or a carriage-return and
@@ -1133,24 +1145,30 @@ thread as that in which the event loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), which
-shouldn't happen unless memory is exhausted.  Subsequent exceptions
-(say, because of port or conversion errors) will propagate out of
-event-loop-run!.  Exceptions thrown by 'proc', if not caught locally,
-will also propagate out of event-loop-run!.
+shouldn't happen unless memory is exhausted.  With versions of this
+library before 0.13, any exceptions because of read errors or
+conversion errors would propagate out of event-loop-run! and could not
+be caught locally.  Having read or conversion errors interfering with
+anything using the event loop in this way was not a good approach, so
+from version 0.13 of this library all read or conversion exceptions
+will propagate in the first instance out of this procedure so that
+they may be caught locally, say by putting a catch expression around
+the call to this procedure, and only out of event-loop-run! if not
+caught in that way.  Exceptions raised by 'proc', if not caught
+locally, will also propagate out of event-loop-run!.
 
 This procedure is available from version 0.4.  From version 0.6, the
 bytes comprising the input text will be converted to their string
 representation using the encoding of 'port' if a port encoding has
 been set, or otherwise using the program's default port encoding, or
 if neither has been set using iso-8859-1 (Latin-1).  Exceptions from
-conversion errors will, as mentioned, propagate out of
-event-loop-run!.  Conversion errors should not arise with iso-8859-1
-encoding, although strings may not necessarily have the desired
-meaning for the program concerned if the input encoding is in fact
-different.  From version 0.7, this procedure uses the conversion
-strategy for 'port' (which defaults at program start-up to
-'substitute); version 0.6 instead always used a conversion strategy of
-'error if encountering unconvertible characters).
+conversion errors should not arise with iso-8859-1 encoding, although
+strings may not necessarily have the desired meaning for the program
+concerned if the input encoding is in fact different.  From version
+0.7, this procedure uses the conversion strategy for 'port' (which
+defaults at program start-up to 'substitute); version 0.6 instead
+always used a conversion strategy of 'error if encountering
+unconvertible characters).
 
 From version 0.6, this procedure may be used with an end-of-line
 representation of either a line-feed (\n) or a carriage-return and
@@ -1216,8 +1234,15 @@ thread as that in which the event loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), which
-shouldn't happen unless memory is exhausted.  Subsequent exceptions
-(say, because of port errors) will propagate out of event-loop-run!.
+shouldn't happen unless memory is exhausted.  With versions of this
+library before 0.13, any exceptions because of read errors would
+propagate out of event-loop-run! and could not be caught locally.
+Having read errors interfering with anything using the event loop in
+this way was not a good approach, so from version 0.13 of this library
+all read exceptions will propagate in the first instance out of this
+procedure so that they may be caught locally, say by putting a catch
+expression around the call to this procedure, and only out of
+event-loop-run! if not caught in that way.
 
 This procedure is first available in version 0.11 of this library.
 
@@ -1272,10 +1297,17 @@ thread as that in which the event loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), which
-shouldn't happen unless memory is exhausted.  Subsequent exceptions
-(say, because of port errors) will propagate out of event-loop-run!.
-Exceptions raised by 'proc', if not caught locally, will also
-propagate out of event-loop-run!.
+shouldn't happen unless memory is exhausted.  With versions of this
+library before 0.13, any exceptions because of read errors would
+propagate out of event-loop-run! and could not be caught locally.
+Having read errors interfering with anything using the event loop in
+this way was not a good approach, so from version 0.13 of this library
+all read exceptions will propagate in the first instance out of this
+procedure so that they may be caught locally, say by putting a catch
+expression around the call to this procedure, and only out of
+event-loop-run! if not caught in that way.  Exceptions raised by
+'proc', if not caught locally, will also propagate out of
+event-loop-run!.
 
 This procedure is first available in version 0.11 of this library.
 
@@ -1337,10 +1369,17 @@ thread as that in which the event loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), which
-shouldn't happen unless memory is exhausted.  Subsequent exceptions
-(say, because of port errors) will propagate out of event-loop-run!.
-Exceptions raised by 'proc', if not caught locally, will also
-propagate out of event-loop-run!.
+shouldn't happen unless memory is exhausted.  With versions of this
+library before 0.13, any exceptions because of read errors would
+propagate out of event-loop-run! and could not be caught locally.
+Having read errors interfering with anything using the event loop in
+this way was not a good approach, so from version 0.13 of this library
+all read exceptions will propagate in the first instance out of this
+procedure so that they may be caught locally, say by putting a catch
+expression around the call to this procedure, and only out of
+event-loop-run! if not caught in that way.  Exceptions raised by
+'proc', if not caught locally, will also propagate out of
+event-loop-run!.
 
 This procedure is first available in version 0.11 of this library.
 
@@ -1468,10 +1507,37 @@ thread as that in which the event loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), say
-because a regular file is passed to this procedure or write errors
-occur on the first attempt to write to the port.  Subsequent
-exceptions (say, because of subsequent port errors) will propagate out
-of event-loop-run!.
+because a regular file is passed to this procedure, memory is
+exhausted or a write exception is encountered.  With versions of this
+library before 0.13, any exceptions because of write errors after the
+first write would propagate out of event-loop-run! and could not be
+caught locally.  Having write exceptions (say, because of EPIPE)
+interfering with anything using the event loop in this way was not a
+good approach, so from version 0.13 of this library all write
+exceptions will propagate in the first instance out of this procedure
+so that they may be caught locally, say by putting a catch expression
+around the call to this procedure.
+
+Here is how EPIPE might be tested for:
+
+```scheme
+(set-default-event-loop!) ;; if none has yet been set
+(a-sync (lambda (await resume)
+          (catch 'c-write-error
+                 (lambda ()
+                   (await-put-bytevector! await resume port bv))
+                 (lambda (key . args)
+                   (if (and (>= (length args) 3)
+                            (pair? (cddr args))
+                            (pair? (caddr args))
+                            (eqv? (caaddr args) EPIPE))
+                       (begin
+                         ... do something to cater for EPIPE ...)
+                       (begin
+                         ;; possibly rethrow the exception
+                         (apply throw key args)))))))
+(event-loop-run!)
+```
 
 This procedure is first available in version 0.11 of this library.
 
@@ -1526,10 +1592,38 @@ thread as that in which the event loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), say
-because a conversion error is encountered, a regular file is passed to
-this procedure or write errors occur on the first attempt to write to
-the port.  Subsequent exceptions (say, because of subsequent port
-errors) will propagate out of event-loop-run!.
+because a regular file is passed to this procedure, memory is
+exhausted, a conversion error arises or a write exception is
+encountered.  With versions of this library before 0.13, any
+exceptions because of write errors after the first write would
+propagate out of event-loop-run! and could not be caught locally.
+Having write exceptions (say, because of EPIPE) interfering with
+anything using the event loop in this way was not a good approach, so
+from version 0.13 of this library all write exceptions will propagate
+in the first instance out of this procedure so that they may be caught
+locally, say by putting a catch expression around the call to this
+procedure.
+
+Here is how EPIPE might be tested for:
+
+```scheme
+(set-default-event-loop!) ;; if none has yet been set
+(a-sync (lambda (await resume)
+          (catch 'c-write-error
+                 (lambda ()
+                   (await-put-string! await resume port "test"))
+                 (lambda (key . args)
+                   (if (and (>= (length args) 3)
+                            (pair? (cddr args))
+                            (pair? (caddr args))
+                            (eqv? (caaddr args) EPIPE))
+                       (begin
+                         ... do something to cater for EPIPE ...)
+                       (begin
+                         ;; possibly rethrow the exception
+                         (apply throw key args)))))))
+(event-loop-run!)
+```
 
 The bytes to be sent will be converted from the passed in string
 representation using the encoding of 'port' if a port encoding has

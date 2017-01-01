@@ -516,20 +516,26 @@ thread as that in which the default glib main loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), which
-shouldn't happen unless memory is exhausted.  Subsequent exceptions
-(say, because of port or conversion errors) will propagate out of
-g-main-loop-run.
+shouldn't happen unless memory is exhausted.  With versions of this
+library before 0.13, any exceptions because of read errors or
+conversion errors would propagate out of g-main-loop-run and could not
+be caught locally.  Having read or conversion errors interfering with
+anything using the main loop in this way was not a good approach, so
+from version 0.13 of this library all read or conversion exceptions
+will propagate in the first instance out of this procedure so that
+they may be caught locally, say by putting a catch expression around
+the call to this procedure, and only out of g-main-loop-run if not
+caught in that way.
 
 From version 0.6, the bytes comprising the input text will be
 converted to their string representation using the encoding of 'port'
 if a port encoding has been set, or otherwise using the program's
 default port encoding, or if neither has been set using iso-8859-1
-(Latin-1).  Exceptions from conversion errors will, as mentioned,
-propagate out of g-main-loop-run.  Conversion errors should not arise
-with iso-8859-1 encoding, although the string may not necessarily have
-the desired meaning for the program concerned if the input encoding is
-in fact different.  From version 0.7, this procedure uses the
-conversion strategy for 'port' (which defaults at program start-up to
+(Latin-1).  Exceptions from conversion errors should not arise with
+iso-8859-1 encoding, although the string may not necessarily have the
+desired meaning for the program concerned if the input encoding is in
+fact different.  From version 0.7, this procedure uses the conversion
+strategy for 'port' (which defaults at program start-up to
 'substitute); version 0.6 instead always used a conversion strategy of
 'error if encountering unconvertible characters).
 
@@ -588,8 +594,15 @@ thread as that in which the default glib main loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the first call to 'await' is made), which
-shouldn't happen unless memory is exhausted.  Subsequent exceptions
-(say, because of port errors) will propagate out of g-main-loop-run.
+shouldn't happen unless memory is exhausted.  With versions of this
+library before 0.13, any exceptions because of read errors would
+propagate out of g-main-loop-run and could not be caught locally.
+Having read errors interfering with anything using the main loop in
+this way was not a good approach, so from version 0.13 of this library
+all read exceptions will propagate in the first instance out of this
+procedure so that they may be caught locally, say by putting a catch
+expression around the call to this procedure, and only out of
+g-main-loop-run if not caught in that way.
 
 This procedure is first available in version 0.11 of this library.
 
@@ -694,10 +707,39 @@ This procedure must (like the a-sync procedure) be called in the same
 thread as that in which the event loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
-setting up (that is, before the first call to 'await' is made), which
-shouldn't happen unless memory is exhausted or a regular file is
-passed to this procedure.  Subsequent exceptions (say, because of port
-errors) will propagate out of g-main-loop-run.
+setting up (that is, before the first call to 'await' is made), say
+because a regular file is passed to this procedure, memory is
+exhausted or a write exception is encountered.  With versions of this
+library before 0.13, any exceptions because of write errors after the
+first write would propagate out of g-main-loop-run and could not be
+caught locally.  Having write exceptions (say, because of EPIPE)
+interfering with anything using the main loop in this way was not a
+good approach, so from version 0.13 of this library all write
+exceptions will propagate in the first instance out of this procedure
+so that they may be caught locally, say by putting a catch expression
+around the call to this procedure.
+
+Here is how EPIPE might be tested for:
+
+```scheme
+(define main-loop (g-main-loop-new #f #f))
+(a-sync (lambda (await resume)
+          (catch 'c-write-error
+                 (lambda ()
+                   (await-glib-put-bytevector await resume port bv))
+                 (lambda (key . args)
+                   (if (and (>= (length args) 3)
+                            (pair? (cddr args))
+                            (pair? (caddr args))
+                            (eqv? (caaddr args) EPIPE))
+                       (begin
+                         ... do something to cater for EPIPE ...)
+                       (begin
+                         ;; possibly rethrow the exception
+                         (apply throw key args)))))
+          (g-main-loop-quit main-loop)))
+(g-main-loop-run main-loop)
+```
 
 This procedure is first available in version 0.11 of this library.
 
@@ -732,11 +774,40 @@ This procedure must (like the a-sync procedure) be called in the same
 thread as that in which the event loop runs.
 
 Exceptions may propagate out of this procedure if they arise while
-setting up (that is, before the first call to 'await' is made), which
-shouldn't happen unless memory is exhausted, a conversion error is
-encountered or a regular file is passed to this procedure.  Subsequent
-exceptions (say, because of port errors) will propagate out of
-g-main-loop-run.
+setting up (that is, before the first call to 'await' is made), say
+because a regular file is passed to this procedure, memory is
+exhausted, a conversion error arises or a write exception is
+encountered.  With versions of this library before 0.13, any
+exceptions because of write errors after the first write would
+propagate out of g-main-loop-run and could not be caught locally.
+Having write exceptions (say, because of EPIPE) interfering with
+anything using the main loop in this way was not a good approach, so
+from version 0.13 of this library all write exceptions will propagate
+in the first instance out of this procedure so that they may be caught
+locally, say by putting a catch expression around the call to this
+procedure.
+
+Here is how EPIPE might be tested for:
+
+```scheme
+(define main-loop (g-main-loop-new #f #f))
+(a-sync (lambda (await resume)
+          (catch 'c-write-error
+                 (lambda ()
+                   (await-glib-put-string await resume port "test"))
+                 (lambda (key . args)
+                   (if (and (>= (length args) 3)
+                            (pair? (cddr args))
+                            (pair? (caddr args))
+                            (eqv? (caaddr args) EPIPE))
+                       (begin
+                         ... do something to cater for EPIPE ...)
+                       (begin
+                         ;; possibly rethrow the exception
+                         (apply throw key args)))))
+          (g-main-loop-quit main-loop)))
+(g-main-loop-run main-loop)
+```
 
 The bytes to be sent will be converted from the passed in string
 representation using the encoding of 'port' if a port encoding has
