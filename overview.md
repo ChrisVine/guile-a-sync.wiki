@@ -55,7 +55,7 @@ module).
 
 One interesting feature of these "pseudo-threads" is that where one
 'a-sync' or 'compose-a-sync' block is waiting on a read or write watch
-(including in the await-get*, await-put*, await-connect!  or
+(including in the await-get\*, await-put\*, await-connect!  or
 await-accept! procedures), another a-sync block running on the same
 event loop can cause execution of the waiting block to come to an end
 by removing the watch using event-loop-remove-read-watch! or
