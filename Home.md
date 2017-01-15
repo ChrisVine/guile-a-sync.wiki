@@ -6,7 +6,7 @@ event loop for guile-2.0, and coroutines to enable an event loop
 with 'await' semantics to deal with inversion of control - otherwise
 known as "callback hell".
 
-The guile-a-sync library is provided in five modules:
+The guile-a-sync library is provided in seven modules:
 * [[(a-sync coroutines)|coroutines]] - provides coroutines for await semantics on asynchronous events
 * [[(a-sync event-loop)|event loop]] - provides an event loop for asynchronous events, with asynchonous procedures
 * [[(a-sync sockets)|sockets]] - provides asychonous procedures for sockets
