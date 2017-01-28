@@ -46,9 +46,9 @@ the timeout expires):
   (display ret)(newline))
 ```
 
-Two "pseudo-threads" (that is two 'a-sync' or 'compose-a-sync' blocks)
-running on the same event loop can intercommunicate by holding
-meetings to exchange a datum (see [[(a-sync meeting)|meeting]].  A
+"Pseudo-threads" (that is 'a-sync' or 'compose-a-sync' blocks) running
+on the same event loop can intercommunicate by holding meetings to
+exchange a datum (see [[(a-sync meeting)|meeting]].  A somewhat
 similar result can also be achieved using generators (see the
 await-generator! procedure in the [[(a-sync event-loop)|event loop]]
 module).
