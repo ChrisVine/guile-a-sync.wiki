@@ -176,7 +176,7 @@ Here is an example of such a fan in:
               (display (meeting-receive await resume m1))
               (newline)
               (next (1+ count))))))
-(event-loop-run!))
+(event-loop-run!)
 ```
 
 In addition, with version 0.15 of this library, only a single meeting
@@ -200,7 +200,7 @@ m2):
 (a-sync (lambda (await resume)
           (simple-format #t "meeting-send says: ~a~%"
                          (meeting-receive await resume m2))))
-(event-loop-run!))
+(event-loop-run!)
 ```
 
 Once a datum exchange has taken place, the meeting object(s) can be
@@ -267,7 +267,7 @@ Here is an example of such a fan out:
             (when (< count 2)
               (meeting-send await resume m1 count)
               (next (1+ count))))))
-(event-loop-run!))
+(event-loop-run!)
 ```
 
 In addition, with version 0.15 of this library, only a single meeting
@@ -294,7 +294,7 @@ Here is an example of selecting on receive:
               (simple-format #t "Message received from ~a~%"
                              (meeting-receive await resume m1 m2))
               (next (1+ count))))))
-(event-loop-run!))
+(event-loop-run!)
 ```
 
 Once a datum exchange has taken place, the meeting object(s) can be
