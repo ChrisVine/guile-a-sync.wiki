@@ -40,7 +40,7 @@ the size of the already accumulated tasks has reduced.
 This module provides the following procedures:
 
 ***
-`(make-thread-pool \#:key max-threads min-threads idle non-blocking)`
+`(make-thread-pool #:key max-threads min-threads idle non-blocking)`
 
 This procedure constructs a thread pool object of native OS threads.
 It takes four optional arguments.  The \#:max-thread keyname specifies
