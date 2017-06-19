@@ -21,6 +21,7 @@ Some of the things that can be done by using meetings can also be done
 using await-generator!.  Note also that any one meeting object is
 strictly for use by "pseudo-threads" which are running on the same
 event loop, and so 'ipso facto' running in the same native OS thread.
+To have other native OS threads communicate with an event-loop, use
 await-task-in-thread!, await-task-in-event-loop!,
 await-task-in-thread-pool!, await-generator-in-thread!,
 await-generator-in-event-loop! or await-generator-in-thread-pool! (see
