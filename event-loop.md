@@ -308,16 +308,32 @@ This is thread safe - any thread may call this procedure.  The
 the event loop passed in as an argument, or if none is passed (or #f
 is passed), on the default event loop.
 
+This procedure should not throw an exception unless memory is
+exhausted.
+
 ***
 `(event-loop-quit! [loop])`
 
-This procedure causes an event loop to unblock.  Any events remaining
-in the event loop will be discarded.  New events may subsequently be
-added after event-loop-run! has unblocked and event-loop-run! then
-called for them.  This is thread safe - any thread may call this
-procedure.  The 'loop' (event loop) argument is optional: this
-procedure operates on the event loop passed in as an argument, or if
-none is passed (or #f is passed), on the default event loop.
+This procedure causes an event loop to unblock.  Any file watches or
+events remaining in the event loop will be discarded.  New file
+watches and events may subsequently be added after event-loop-run!
+has unblocked and event-loop-run! then called for them.  This is
+thread safe - any thread may call this procedure, including any
+callback or task running on the event loop.  The 'loop' argument is
+optional: this procedure operates on the event loop passed in as an
+argument, or if none is passed (or #f is passed), on the default event
+loop.
+
+Note that the discarding of file watches and unexecuted events
+remaining in the event loop means that if one of the helper await-*
+procedures provided by this library has been called but has not yet
+returned, it may fail to complete, as its continuation may disappear -
+it will be as if the a-sync block concerned had come to an end.  It
+may therefore be best only to call this procedure on an event loop
+after all such await-* procedures which are executing have returned.
+
+This procedure should not throw an exception unless memory is
+exhausted.
 
 ***
 `(await-task-in-thread! await resume [loop] thunk [handler])`
@@ -725,7 +741,7 @@ Exceptions may propagate out of this procedure if they arise while
 setting up (that is, before the task starts), which shouldn't happen
 unless memory is exhausted.  Exceptions arising during execution of
 the generator, if not caught locally, will propagate out of
-await-generator!.  Exceptions thrown by 'proc', if not caught locally,
+event-loop-run!.  Exceptions thrown by 'proc', if not caught locally,
 will propagate out of event-loop-run!.
 
 This procedure is first available in version 0.9 of this library.
