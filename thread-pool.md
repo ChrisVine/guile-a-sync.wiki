@@ -335,14 +335,14 @@ Here is an example of the use of await-task-in-thread-pool!:
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (let ((pool (make-thread-pool #:max-threads 4)))
+  (event-loop-block! #t) ;; because the task runs in another thread
   (a-sync (lambda (await resume)
             (simple-format #t "1 + 1 is ~A\n"
                            (await-task-in-thread-pool! await resume
                                                        pool
                                                        (lambda ()
                                                          (+ 1 1))))
-            (event-loop-quit!))))
-(event-loop-block! #t) ;; because the task runs in another thread
+            (event-loop-block! #f))))
 (event-loop-run!)
 ```
 
@@ -404,6 +404,7 @@ Here is an example of the use of await-generator-in-thread-pool!:
 ```scheme
 (set-default-event-loop!) ;; if none has yet been set
 (let ((pool (make-thread-pool #:max-threads 4)))
+  (event-loop-block! #t) ;; because the generator runs in another thread
   (a-sync (lambda (await resume)
             (await-generator-in-thread-pool! await resume
                                              pool
@@ -416,7 +417,6 @@ Here is an example of the use of await-generator-in-thread-pool!:
                                                (display val)
                                                (newline)))
             (event-loop-block! #f))))
-(event-loop-block! #t) ;; because the generator runs in another thread
 (event-loop-run!)
 ```
 
