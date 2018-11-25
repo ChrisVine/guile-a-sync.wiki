@@ -1541,8 +1541,8 @@ implementation of await-put-bytevector!:
 
 This is a convenience procedure for use in an event loop, which will
 start a write watch on 'port' for writing the contents of a bytevector
-'bv' to the port, which must be non-blocking.  It calls 'await' while
-waiting for output to become available.  Provided 'port' is a
+'bv' to the port, which must be non-blocking.  It calls 'await' if it
+has to wait for output to become available.  Provided 'port' is a
 non-blocking port, the event loop will not be blocked by this
 procedure even if only individual bytes can be written at any one
 time.  It is intended to be called within a waitable procedure invoked
@@ -1616,6 +1616,12 @@ Here is how EPIPE might be tested for:
 (event-loop-run!)
 ```
 
+Unlike the other await-* procedures in this module,
+await-put-bytevector! and await-put-string! will not call 'await' if
+all the contents of the bytevector/string can be written immediately:
+instead, after writing this procedure would return straight away
+without invoking the event loop.
+
 This procedure is first available in version 0.11 of this library.
 
 An example of the use of await-put-string!, which is implemented using
@@ -1627,13 +1633,13 @@ example-server.scm files in the docs directory.
 
 This is a convenience procedure for use in an event loop, which will
 start a write watch on 'port' for writing a string to the port, which
-must be non-blocking.  It calls 'await' while waiting for output to
-become available.  Provided 'port' is a non-blocking port, the event
-loop will not be blocked by this procedure even if only individual
-characters or part characters can be written at any one time.  It is
-intended to be called within a waitable procedure invoked by a-sync
-(which supplies the 'await' and 'resume' arguments), and this
-procedure is implemented using await-put-bytevector!.  If an
+must be non-blocking.  It calls 'await' if it has to wait for output
+to become available.  Provided 'port' is a non-blocking port, the
+event loop will not be blocked by this procedure even if only
+individual characters or part characters can be written at any one
+time.  It is intended to be called within a waitable procedure invoked
+by a-sync (which supplies the 'await' and 'resume' arguments), and
+this procedure is implemented using await-put-bytevector!.  If an
 exceptional condition ('excpt) is encountered, #f will be returned,
 otherwise #t will be returned (but an exceptional condition should
 never be encountered on an output port).  The 'loop' argument is
@@ -1714,6 +1720,12 @@ at program start-up to 'substitute).
 If CR-LF line endings are to be written when outputting the string,
 the '\r' character (as well as the '\n' character) must be embedded in
 the string.
+
+Unlike the other await-* procedures in this module,
+await-put-bytevector! and await-put-string! will not call 'await' if
+all the contents of the bytevector/string can be written immediately:
+instead, after writing this procedure would return straight away
+without invoking the event loop.
 
 This procedure is first available in version 0.10 of this library.
 
