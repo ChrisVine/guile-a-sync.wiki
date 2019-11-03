@@ -90,7 +90,7 @@ This returns the default loop set by the set-default-event-loop!
 procedure, or #f if none has been set.
 
 ***
-`(make-event-loop [throttle-threshold throttle delay])`
+`(make-event-loop [throttle-threshold throttle-delay])`
 
 This constructs a new event loop object.  From version 0.8, this
 procedure optionally takes two throttling arguments for backpressure
@@ -101,8 +101,8 @@ throttling will first be applied.  Where the threshold is exceeded,
 throttling proceeds by adding a wait to any thread which calls the
 event-post! procedure, equal to the cube of the number of times (if
 any) by which the number of queued tasks exceeds the threshold
-multiplied by the value of 'threshold-delay'.  The value of
-'threshold-delay' should be given in microseconds.  Throttling is only
+multiplied by the value of 'throttle-delay'.  The value of
+'throttle-delay' should be given in microseconds.  Throttling is only
 applied where the call to event-post! is made in a thread other than
 the one in which the event loop runs.
 
