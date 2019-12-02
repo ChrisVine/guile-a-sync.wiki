@@ -341,10 +341,10 @@ Here is an example of the use of await-glib-sleep:
 ```scheme
 (define main-loop (g-main-loop-new #f #f))
 (a-sync (lambda (await resume)
-	  (display "Entering sleep\n")
-	  (await-glib-sleep await resume 500)
-	  (display "Timeout expired\n")
-	  (g-main-loop-quit main-loop)))
+          (display "Entering sleep\n")
+          (await-glib-sleep await resume 500)
+          (display "Timeout expired\n")
+          (g-main-loop-quit main-loop)))
 (g-main-loop-run main-loop)
 ```
 
